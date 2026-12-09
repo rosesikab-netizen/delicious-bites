@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delicious Bites</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+:root{--ink:#20352c;--muted:#758078;--green:#315d45;--green-dark:#244735;--cream:#f7f5ef;--line:#e9e9e1;--orange:#d8794d;--shadow:0 18px 50px rgba(37,56,43,.09)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{background:var(--cream);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;line-height:1.5}
+button{font:inherit}
+header{height:76px;display:flex;align-items:center;gap:16px;padding:0 max(24px,calc((100vw - 1120px)/2));border-bottom:1px solid rgba(32,53,44,.08);position:sticky;top:0;background:rgba(250,249,245,.94);backdrop-filter:blur(14px);z-index:10}
+#menuBtn{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--green);font-size:21px;cursor:pointer;transition:.2s}
+#menuBtn:hover{background:var(--green);color:#fff}
+header h1{font-family:'Playfair Display',Georgia,serif;font-size:24px;letter-spacing:-.4px;white-space:nowrap}
+header h1 span{color:var(--orange)}
+#sidebar{position:fixed;top:0;left:-290px;width:280px;height:100%;background:#fcfbf7;padding:28px 20px;transition:left .28s ease;z-index:20;box-shadow:var(--shadow)}
+#sidebar.open{left:0}
+#sidebar:before{content:'Delicious Bites';display:block;padding:8px 12px 28px;font:700 23px 'Playfair Display',Georgia,serif;color:var(--green)}
+#sidebar button{display:block;width:100%;padding:14px 13px;text-align:left;border:0;border-radius:12px;background:none;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;transition:.2s}
+#sidebar button:hover{background:#eef1e8;color:var(--green)}
+#sidebar .bottom{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+#overlay{position:fixed;inset:0;background:rgba(22,35,27,.42);backdrop-filter:blur(3px);display:none;z-index:15}
+#overlay.show{display:block}
+main{max-width:1120px;margin:auto;padding:44px 24px 80px}
+.page{display:block;margin:0 0 34px;padding:42px;background:#fff;border:1px solid rgba(32,53,44,.06);border-radius:24px;box-shadow:0 8px 28px rgba(37,56,43,.035);scroll-margin-top:100px}
+#home{position:relative;overflow:hidden;min-height:350px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:56px 8%;background:radial-gradient(ellipse at 87% 45%,rgba(216,121,77,.18),transparent 30%),linear-gradient(115deg,#eef2e7 0%,#f8f6ef 62%,#f5e9dd 100%)}
+#home:after{content:'🍋';position:absolute;right:8%;top:50%;transform:translateY(-50%) rotate(-12deg);font-size:clamp(100px,17vw,190px);filter:drop-shadow(0 20px 15px rgba(87,87,52,.12));opacity:.9}
+.eyebrow{margin-bottom:12px;color:var(--orange);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(28px,4vw,38px);line-height:1.2;letter-spacing:-.7px;margin-bottom:24px}
+#home h2{max-width:500px;margin-bottom:14px;font-size:clamp(38px,5vw,56px)}
+#home .intro{max-width:440px;margin-bottom:28px;color:#657168;font-size:16px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;position:relative;z-index:1}
+.center-btn,.gen-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 23px;background:var(--green);border:1px solid var(--green);border-radius:99px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-align:center;transition:transform .2s,background .2s,box-shadow .2s}
+.center-btn:hover,.gen-btn:hover{transform:translateY(-2px);background:var(--green-dark);box-shadow:0 8px 18px rgba(49,93,69,.19)}
+.center-btn.secondary{background:transparent;color:var(--green)}
+.center-btn.secondary:hover{background:#fff}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:26px}
+.section-heading h2{margin-bottom:0}
+.section-heading p{color:var(--muted);font-size:14px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px}
+.cat-btn{padding:10px 10px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;cursor:pointer;text-align:center;transition:transform .22s,box-shadow .22s,border-color .22s}
+.cat-btn:hover{transform:translateY(-4px);border-color:#ccd8c8;box-shadow:var(--shadow)}
+.cat-btn img{width:100%;height:124px;object-fit:cover;border-radius:12px}
+.cat-btn p{margin-top:10px;color:var(--ink);font-size:14px;font-weight:700}
+#mealsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.meal-row{min-width:0;display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:17px;padding:11px;background:#fff;transition:transform .2s,box-shadow .2s}
+.meal-row:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(37,56,43,.07)}
+.meal-row img{width:76px;height:76px;object-fit:cover;border-radius:12px}
+.meal-row b{flex:1;font-size:14px;line-height:1.4}
+.heart{flex:0 0 40px;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:20px;cursor:pointer;transition:transform .2s}
+.heart:hover{transform:scale(1.09)}
+#favList>p,#categories>p,#mealsList>p,#randomMeal>p{padding:28px;color:var(--muted);text-align:center}
+.random-box{border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;max-width:520px;margin:auto;background:#fff;box-shadow:var(--shadow)}
+.random-box img{width:100%;height:320px;object-fit:cover;display:block}
+.random-box>p{padding:20px 55px 22px 20px!important;text-align:left!important}
+.random-box>p b{display:block;margin-bottom:4px;font:700 22px 'Playfair Display',Georgia,serif}
+.random-box .heart{position:absolute;right:16px;bottom:18px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.gen-btn{display:flex;margin:22px auto 0}
+.about-box{border:1px solid var(--line);border-radius:18px;padding:24px;background:#faf9f5;color:#59665d;line-height:1.8}
+.about-box p{max-width:720px}
+@media(max-width:650px){
+ header{height:68px;padding:0 18px}
+ main{padding:22px 14px 56px}
+ .page{padding:26px 20px;border-radius:19px;margin-bottom:18px}
+ #home{min-height:380px;padding:36px 24px;align-items:flex-start}
+ #home:after{right:4%;top:78%;font-size:96px;opacity:.5}
+ #home h2{font-size:38px;max-width:340px}
+ #home .intro{max-width:320px;font-size:14px}
+ .section-heading{align-items:flex-start;flex-direction:column;gap:5px}
+ .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .cat-btn img{height:105px}
+ #mealsList{grid-template-columns:1fr}
+ .random-box img{height:250px}
+}
+</style>
+</head>
+<body>
+<header><button id="menuBtn" aria-label="Open navigation menu">☰</button><h1>Delicious <span>Bites</span></h1></header>
+<div id="overlay"></div>
+<nav id="sidebar">
+<button data-page="home">Homepage</button>
+<button data-page="menu">Menu</button>
+<button data-page="favourites">My Favorites</button>
+<button data-page="generator">Random Meal</button>
+<div class="bottom"><button data-page="about">About Me</button></div>
+</nav>
+<main>
+<section id="home" class="page">
+<p class="eyebrow">Good food, good mood</p>
+<h2>Find your next<br>favorite meal.</h2>
+<p class="intro">Explore delicious ideas from around the world and save the ones you love.</p>
+<div class="actions">
+<button class="center-btn" onclick="showPage('menu')">Explore the menu <span aria-hidden="true">&nbsp;→</span></button>
+<button class="center-btn secondary" onclick="showPage('favourites')">My favorites</button>
+<button class="center-btn secondary" onclick="showPage('generator')">Surprise me</button>
+</div>
+</section>
+<section id="menu" class="page"><div class="section-heading"><div><p class="eyebrow">A little inspiration</p><h2>Explore categories</h2></div><p>Pick a category to find something delicious.</p></div><div id="categories" class="cat-grid"><p>Loading...</p></div></section>
+<section id="meals" class="page"><div class="section-heading"><div><p class="eyebrow">Made for you</p><h2 id="mealsTitle">Choose a category</h2></div><p>Save a meal to keep it close.</p></div><div id="mealsList"><p>Click a category above to see its meals.</p></div></section>
+<section id="favourites" class="page"><div class="section-heading"><div><p class="eyebrow">Your personal collection</p><h2>My Favorites</h2></div></div><div id="favList"></div></section>
+<section id="generator" class="page"><div class="section-heading"><div><p class="eyebrow">Feeling adventurous?</p><h2>Surprise me</h2></div><p>Discover something new to try.</p></div><div id="randomMeal"></div><button class="gen-btn" onclick="loadRandom()">Show me another</button></section>
+<section id="about" class="page"><p class="eyebrow">Our little corner</p><h2>About Delicious Bites</h2><div class="about-box"><p>Delicious Bites is your little corner for finding new meal inspiration. Browse dishes from around the world, save the ones you love, or let us pick something unexpected.</p></div></section>
+</main>
+<script>
+const API="https://www.themealdb.com/api/json/v1/1";
+let favourites=JSON.parse(localStorage.getItem("favourites")||"[]");
+function showPage(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});closeSidebar();if(id==='menu')loadCategories();if(id==='favourites')renderFavourites();if(id==='generator')loadRandom();}
+const sidebar=document.getElementById('sidebar');const overlay=document.getElementById('overlay');
+document.getElementById('menuBtn').onclick=()=>{sidebar.classList.add('open');overlay.classList.add('show');};
+function closeSidebar(){sidebar.classList.remove('open');overlay.classList.remove('show');}
+overlay.onclick=closeSidebar;
+document.querySelectorAll('#sidebar button').forEach(b=>{b.onclick=()=>showPage(b.dataset.page);});
+function isFav(id){return favourites.some(f=>f.idMeal===id);}
+function toggleFav(meal){if(isFav(meal.idMeal)){favourites=favourites.filter(f=>f.idMeal!==meal.idMeal);}else{favourites.push(meal);}localStorage.setItem("favourites",JSON.stringify(favourites));document.querySelectorAll('[data-fav="'+meal.idMeal+'"]').forEach(btn=>{btn.textContent=isFav(meal.idMeal)?"💙":"🤍";});renderFavourites();}
+function mealRow(meal){const fav=isFav(meal.idMeal);return '<div class="meal-row"><img src="'+meal.strMealThumb+'"><b>'+meal.strMeal+'</b><button class="heart" data-fav="'+meal.idMeal+'" onclick="toggleFav({idMeal:\''+meal.idMeal+'\',strMeal:\''+meal.strMeal.replace(/'/g,"")+'\',strMealThumb:\''+meal.strMealThumb+'\'})">'+(fav?'💙':'🤍')+'</button></div>';}
+async function loadCategories(){const box=document.getElementById('categories');if(box.dataset.loaded)return;try{const res=await fetch(API+"/categories.php");const data=await res.json();box.innerHTML=data.categories.map(c=>'<div class="cat-btn" onclick="loadMeals(\''+c.strCategory+'\')"><img src="'+c.strCategoryThumb+'"><p>'+c.strCategory+'</p></div>').join('');box.dataset.loaded="1";}catch(e){box.innerHTML="<p>Check internet</p>";}}
+async function loadMeals(category){document.getElementById('mealsTitle').textContent=category;const box=document.getElementById('mealsList');box.innerHTML="<p>Loading...</p>";const res=await fetch(API+"/filter.php?c="+category);const data=await res.json();box.innerHTML=data.meals.map(mealRow).join('');document.getElementById('meals').scrollIntoView({behavior:'smooth'});}
+function renderFavourites(){const box=document.getElementById('favList');if(!favourites.length){box.innerHTML="<p style='text-align:center'>No favourites yet.<br>Tap 🤍 on any meal.</p>";return;}box.innerHTML=favourites.map(mealRow).join('');}
+async function loadRandom(){const box=document.getElementById('randomMeal');box.innerHTML="<p style='text-align:center'>Loading...</p>";const res=await fetch(API+"/random.php");const data=await res.json();const m=data.meals[0];const fav=isFav(m.idMeal);box.innerHTML='<div class="random-box"><img src="'+m.strMealThumb+'"><p style="padding:10px;text-align:center"><b>'+m.strMeal+'</b><br>'+m.strCategory+' - '+m.strArea+'</p><button class="heart" data-fav="'+m.idMeal+'" onclick="toggleFav({idMeal:\''+m.idMeal+'\',strMeal:\''+m.strMeal.replace(/'/g,"")+'\',strMealThumb:\''+m.strMealThumb+'\'})">'+(fav?'💙':'🤍')+'</button></div>';}
+loadCategories();loadRandom();renderFavourites();
+</script>
+</body>
+</html>
